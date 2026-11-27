@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!--
+  core-site.xml: parametros centrales del cluster.
+  Decision 1: fs.defaultFS apunta al servicio 'namenode' del compose (DNS interno de Docker),
+  no a localhost, porque cada daemon corre en su propio contenedor.
+  Decision 2: dfs.client.use.datanode.hostname=true evita que un cliente externo reciba
+  IPs privadas de los DataNodes y no pueda conectarse.
+-->
+<configuration>
+  <property>
+    <name>fs.defaultFS</name>
+    <value>hdfs://namenode:9000</value>
+    <description>URI del NameNode: punto de entrada a HDFS.</description>
+  </property>
+
+  <property>
+    <name>hadoop.tmp.dir</name>
+    <value>/data/hdfs/tmp</value>
+  </property>
+
+  <property>
+    <name>dfs.client.use.datanode.hostname</name>
+    <value>true</value>
+  </property>
+
+  <property>
+    <name>io.file.buffer.size</name>
+    <value>131072</value>
+    <description>Buffer de 128 KB: menos llamadas de E/S al leer los 200 MB del dataset.</description>
+  </property>
+</configuration>

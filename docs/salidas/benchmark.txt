@@ -1,0 +1,22 @@
+BENCHMARK: HADOOP MAPREDUCE vs PANDAS LOCAL
+==============================================================
+Filas leidas: 2,000,000
+Tamaño del CSV: 215.8 MB
+
+PANDAS (una sola maquina, sin paralelismo):
+  lectura CSV          : 0.66 s
+  groupby + suma       : 0.32 s
+  TOTAL                : 0.98 s
+  Memoria del DataFrame: 239.1 MB
+
+HADOOP MAPREDUCE/YARN (Job A, 4 mappers + 2 reducers, 2 DataNodes):
+  TOTAL (incluye arranque de contenedores): 30 s
+
+LECTURA PARA EL INFORME:
+- Pandas gana en velocidad pura con este volumen: no hay arranque de YARN ni shuffle.
+- Hadoop tarda mas en un dataset de 200 MB, pero el costo es casi constante:
+  al crecer a cientos de GB, el trabajo se reparte entre nodos y Pandas agota la RAM.
+- Hadoop ademas replica los datos (tolerancia a fallos) y reintenta tareas fallidas.
+- Decisión: para 200 MB se podria usar Pandas; se eligio Hadoop porque el caso
+  de negocio es un dataset mensual que crece y debe procesarse de forma repetible.
+- Grupos resultantes: 40

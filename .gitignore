@@ -1,0 +1,22 @@
+# Entornos y cachés de Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Datos generados de gran tamaño
+data/raw/
+data/staging/
+
+# Archivos temporales y perfiles locales
+tmp/
+*.log
+!docs/salidas/*.log
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+

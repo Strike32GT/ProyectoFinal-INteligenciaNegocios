@@ -1,0 +1,7 @@
+Registros de datos: 2,000,000
+Filas del CSV (incluye cabecera): 2,000,001
+Hojas del Excel: 2
+(XLSX admite maximo 1,048,576 filas por hoja; se usaron 2 hojas)
+Excel: C:\Users\Fernando\Desktop\TECSUP2026\Ciclo6\InteligenciaNegociosProyectoFinal\data\raw\consumo_telefonia.xlsx (164.8 MB)
+CSV:   C:\Users\Fernando\Desktop\TECSUP2026\Ciclo6\InteligenciaNegociosProyectoFinal\data\staging\consumo_telefonia.csv (215.8 MB)
+Columnas: id_registro, fecha_hora, cliente_hash, departamento, ciudad, operador, tecnologia, tipo_servicio, plan, duracion_seg, mb_consumidos, monto_facturado, estado, celda_id

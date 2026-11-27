@@ -1,0 +1,107 @@
+# Laboratorio 15 - Cluster Hadoop distribuido en Docker
+# 5 daemons en contenedores distintos: NameNode, 2 DataNodes,
+# ResourceManager, NodeManager y MapReduce HistoryServer.
+services:
+
+  namenode:
+    image: laboratorio15/hadoop:3.4.1
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lab15-namenode
+    command: ["hadoop-role", "namenode"]
+    volumes:
+      - nn-data:/data/hdfs/namenode
+      - ../data:/workspace/data
+      - ../jobs:/workspace/jobs
+      - ../scripts:/workspace/scripts
+      - ../docs:/workspace/docs
+    ports:
+      - "9000:9000"
+      - "9870:9870"
+    networks: [hadoop]
+    mem_limit: 2g
+
+  datanode1:
+    image: laboratorio15/hadoop:3.4.1
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lab15-datanode1
+    command: ["hadoop-role", "datanode"]
+    volumes:
+      - dn1-data:/data/hdfs/datanode
+      - ../data:/workspace/data
+    ports:
+      - "9864:9864"
+    networks: [hadoop]
+    mem_limit: 1g
+    depends_on: [namenode]
+
+  datanode2:
+    image: laboratorio15/hadoop:3.4.1
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lab15-datanode2
+    command: ["hadoop-role", "datanode"]
+    volumes:
+      - dn2-data:/data/hdfs/datanode
+      - ../data:/workspace/data
+    networks: [hadoop]
+    mem_limit: 1g
+    depends_on: [namenode]
+
+  resourcemanager:
+    image: laboratorio15/hadoop:3.4.1
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lab15-resourcemanager
+    command: ["hadoop-role", "resourcemanager"]
+    volumes:
+      - ../data:/workspace/data
+    ports:
+      - "8088:8088"
+    networks: [hadoop]
+    mem_limit: 1g
+    depends_on: [namenode]
+
+  nodemanager:
+    image: laboratorio15/hadoop:3.4.1
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lab15-nodemanager
+    command: ["hadoop-role", "nodemanager"]
+    volumes:
+      - ../data:/workspace/data
+      - ../jobs:/workspace/jobs
+      - ../scripts:/workspace/scripts
+    ports:
+      - "8042:8042"
+    networks: [hadoop]
+    mem_limit: 3g
+    depends_on: [resourcemanager, datanode1, datanode2]
+
+  historyserver:
+    image: laboratorio15/hadoop:3.4.1
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lab15-historyserver
+    command: ["hadoop-role", "historyserver"]
+    ports:
+      - "19888:19888"
+    networks: [hadoop]
+    mem_limit: 1g
+    depends_on: [namenode]
+
+volumes:
+  nn-data:
+  dn1-data:
+  dn2-data:
+
+networks:
+  hadoop:
+    driver: bridge

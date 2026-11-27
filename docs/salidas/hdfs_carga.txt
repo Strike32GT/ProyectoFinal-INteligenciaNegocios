@@ -1,0 +1,117 @@
+===== hdfs dfs -ls -h /data/raw =====
+Found 1 items
+-rw-r--r--   2 root supergroup    215.8 M 2026-11-27 17:22 /data/raw/consumo_telefonia.csv
+
+===== hdfs dfs -stat '%n %b bytes %r replicas' =====
+consumo_telefonia.csv 226264344 bytes 2 replicas
+
+===== hdfs fsck (bloques y ubicacion) =====
+FSCK started by root (auth:SIMPLE) from /172.19.0.2 for path /data/raw/consumo_telefonia.csv at Fri Nov 27 17:22:54 UTC 2026
+
+/data/raw/consumo_telefonia.csv 226264344 bytes, replicated: replication=2, 2 block(s):  OK
+0. BP-1730453693-172.19.0.2-1795564752823:blk_1073742039_1215 len=134217728 Live_repl=2  [DatanodeInfoWithStorage[172.19.0.4:9866,DS-db7574f7-4e49-4836-9ceb-3ce80d6755a0,DISK], DatanodeInfoWithStorage[172.19.0.6:9866,DS-5f497cd4-17d2-46ae-a612-d84b3541b5c7,DISK]]
+1. BP-1730453693-172.19.0.2-1795564752823:blk_1073742040_1216 len=92046616 Live_repl=2  [DatanodeInfoWithStorage[172.19.0.4:9866,DS-db7574f7-4e49-4836-9ceb-3ce80d6755a0,DISK], DatanodeInfoWithStorage[172.19.0.6:9866,DS-5f497cd4-17d2-46ae-a612-d84b3541b5c7,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	2
+ Number of racks:		1
+ Total dirs:			0
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	226264344 B
+ Total files:	1
+ Total blocks (validated):	2 (avg. block size 113132172 B)
+ Minimally replicated blocks:	2 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	2
+ Average block replication:	2.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Fri Nov 27 17:22:54 UTC 2026 in 18 milliseconds
+
+
+The filesystem under path '/data/raw/consumo_telefonia.csv' is HEALTHY
+
+===== hdfs dfsadmin -report =====
+Configured Capacity: 2160054870016 (1.96 TB)
+Present Capacity: 1961640054784 (1.78 TB)
+DFS Remaining: 1961165922304 (1.78 TB)
+DFS Used: 474132480 (452.17 MB)
+DFS Used%: 0.02%
+Replicated Blocks:
+	Under replicated blocks: 0
+	Blocks with corrupt replicas: 0
+	Missing blocks: 0
+	Missing blocks (with replication factor 1): 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+Erasure Coded Block Groups: 
+	Low redundancy block groups: 0
+	Block groups with corrupt internal blocks: 0
+	Missing block groups: 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+
+-------------------------------------------------
+Live datanodes (2):
+
+Name: 172.19.0.4:9866 (lab15-datanode1.docker_hadoop)
+Hostname: 4d203823f69a
+Decommission Status : Normal
+Configured Capacity: 1080027435008 (1005.85 GB)
+DFS Used: 237068288 (226.09 MB)
+Non DFS Used: 44215050240 (41.18 GB)
+DFS Remaining: 980582961152 (913.24 GB)
+DFS Used%: 0.02%
+DFS Remaining%: 90.79%
+Configured Cache Capacity: 0 (0 B)
+Cache Used: 0 (0 B)
+Cache Remaining: 0 (0 B)
+Cache Used%: 100.00%
+Cache Remaining%: 0.00%
+Xceivers: 0
+Last contact: Fri Nov 27 17:22:54 UTC 2026
+Last Block Report: Fri Nov 27 17:21:51 UTC 2026
+Num of Blocks: 58
+
+
+Name: 172.19.0.6:9866 (lab15-datanode2.docker_hadoop)
+Hostname: 7ee0300fdc98
+Decommission Status : Normal
+Configured Capacity: 1080027435008 (1005.85 GB)
+DFS Used: 237064192 (226.08 MB)
+Non DFS Used: 44215054336 (41.18 GB)
+DFS Remaining: 980582961152 (913.24 GB)
+DFS Used%: 0.02%
+DFS Remaining%: 90.79%
+Configured Cache Capacity: 0 (0 B)
+Cache Used: 0 (0 B)
+Cache Remaining: 0 (0 B)
+Cache Used%: 100.00%
+Cache Remaining%: 0.00%
+Xceivers: 0
+Last contact: Fri Nov 27 17:22:56 UTC 2026
+Last Block Report: Fri Nov 27 17:21:50 UTC 2026
+Num of Blocks: 58
+
+

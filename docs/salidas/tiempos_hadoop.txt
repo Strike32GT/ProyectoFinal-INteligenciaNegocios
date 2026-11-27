@@ -1,0 +1,5 @@
+jobA_consumo_depto_tec 30
+jobB1_celdas_agg 29
+jobB2_top10_celdas 23
+jobC_fallos_operador_hora 36
+jobD_ingresos_plan 31

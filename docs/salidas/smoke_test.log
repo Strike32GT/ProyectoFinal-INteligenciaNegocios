@@ -1,0 +1,82 @@
+STREAMING_JAR=/opt/hadoop/share/hadoop/tools/lib/hadoop-streaming-3.4.1.jar
+packageJobJar: [/tmp/hadoop-unjar16165902961428332352/] [] /tmp/streamjob15010583614760534920.jar tmpDir=null
+2026-11-27 17:11:46,972 INFO client.DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at resourcemanager/172.19.0.5:8032
+2026-11-27 17:11:47,087 INFO client.DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at resourcemanager/172.19.0.5:8032
+2026-11-27 17:11:47,249 INFO mapreduce.JobResourceUploader: Disabling Erasure Coding for path: /tmp/hadoop-yarn/staging/root/.staging/job_1795799421023_0002
+2026-11-27 17:11:47,988 INFO mapred.FileInputFormat: Total input files to process : 1
+2026-11-27 17:11:48,061 INFO mapreduce.JobSubmitter: number of splits:2
+2026-11-27 17:11:48,229 INFO mapreduce.JobSubmitter: Submitting tokens for job: job_1795799421023_0002
+2026-11-27 17:11:48,230 INFO mapreduce.JobSubmitter: Executing with tokens: []
+2026-11-27 17:11:48,436 INFO conf.Configuration: resource-types.xml not found
+2026-11-27 17:11:48,436 INFO resource.ResourceUtils: Unable to find 'resource-types.xml'.
+2026-11-27 17:11:48,493 INFO impl.YarnClientImpl: Submitted application application_1795799421023_0002
+2026-11-27 17:11:48,522 INFO mapreduce.Job: The url to track the job: http://f520df8238f7:8088/proxy/application_1795799421023_0002/
+2026-11-27 17:11:48,523 INFO mapreduce.Job: Running job: job_1795799421023_0002
+2026-11-27 17:11:54,631 INFO mapreduce.Job: Job job_1795799421023_0002 running in uber mode : false
+2026-11-27 17:11:54,632 INFO mapreduce.Job:  map 0% reduce 0%
+2026-11-27 17:11:59,685 INFO mapreduce.Job:  map 50% reduce 0%
+2026-11-27 17:12:00,689 INFO mapreduce.Job:  map 100% reduce 0%
+2026-11-27 17:12:03,702 INFO mapreduce.Job:  map 100% reduce 100%
+2026-11-27 17:12:04,714 INFO mapreduce.Job: Job job_1795799421023_0002 completed successfully
+2026-11-27 17:12:04,775 INFO mapreduce.Job: Counters: 54
+	File System Counters
+		FILE: Number of bytes read=2834
+		FILE: Number of bytes written=944403
+		FILE: Number of read operations=0
+		FILE: Number of large read operations=0
+		FILE: Number of write operations=0
+		HDFS: Number of bytes read=164635
+		HDFS: Number of bytes written=708
+		HDFS: Number of read operations=11
+		HDFS: Number of large read operations=0
+		HDFS: Number of write operations=2
+		HDFS: Number of bytes read erasure-coded=0
+	Job Counters 
+		Launched map tasks=2
+		Launched reduce tasks=1
+		Rack-local map tasks=2
+		Total time spent by all maps in occupied slots (ms)=13407
+		Total time spent by all reduces in occupied slots (ms)=5322
+		Total time spent by all map tasks (ms)=4469
+		Total time spent by all reduce tasks (ms)=1774
+		Total vcore-milliseconds taken by all map tasks=4469
+		Total vcore-milliseconds taken by all reduce tasks=1774
+		Total megabyte-milliseconds taken by all map tasks=3432192
+		Total megabyte-milliseconds taken by all reduce tasks=1362432
+	Map-Reduce Framework
+		Map input records=1001
+		Map output records=1000
+		Map output bytes=30056
+		Map output materialized bytes=2840
+		Input split bytes=182
+		Combine input records=1000
+		Combine output records=80
+		Reduce input groups=40
+		Reduce shuffle bytes=2840
+		Reduce input records=80
+		Reduce output records=40
+		Spilled Records=160
+		Shuffled Maps =2
+		Failed Shuffles=0
+		Merged Map outputs=2
+		GC time elapsed (ms)=77
+		CPU time spent (ms)=2290
+		Physical memory (bytes) snapshot=831000576
+		Virtual memory (bytes) snapshot=7610339328
+		Total committed heap usage (bytes)=436207616
+		Peak Map Physical memory (bytes)=318660608
+		Peak Map Virtual memory (bytes)=2535473152
+		Peak Reduce Physical memory (bytes)=220344320
+		Peak Reduce Virtual memory (bytes)=2548604928
+	Shuffle Errors
+		BAD_ID=0
+		CONNECTION=0
+		IO_ERROR=0
+		WRONG_LENGTH=0
+		WRONG_MAP=0
+		WRONG_REDUCE=0
+	File Input Format Counters 
+		Bytes Read=164453
+	File Output Format Counters 
+		Bytes Written=708
+2026-11-27 17:12:04,775 INFO streaming.StreamJob: Output directory: /data/tmp/smoke_out

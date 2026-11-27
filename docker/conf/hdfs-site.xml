@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!--
+  hdfs-site.xml: decisiones de almacenamiento distribuido.
+  - replication=2 porque el cluster tiene exactamente 2 DataNodes: tolerancia a la
+    perdida de uno sin pagar el 50% de espacio extra que implica replication=3.
+  - blocksize=128 MB: con ~200 MB de datos se generan 2 bloques, uno por DataNode,
+    lo que permite demostrar la distribucion real en la UI del NameNode.
+-->
+<configuration>
+  <property>
+    <name>dfs.replication</name>
+    <value>2</value>
+  </property>
+
+  <property>
+    <name>dfs.blocksize</name>
+    <value>134217728</value>
+  </property>
+
+  <property>
+    <name>dfs.namenode.name.dir</name>
+    <value>file:///data/hdfs/namenode</value>
+  </property>
+
+  <property>
+    <name>dfs.datanode.data.dir</name>
+    <value>file:///data/hdfs/datanode</value>
+  </property>
+
+  <property>
+    <name>dfs.namenode.http-address</name>
+    <value>0.0.0.0:9870</value>
+  </property>
+
+  <property>
+    <name>dfs.datanode.http.address</name>
+    <value>0.0.0.0:9864</value>
+  </property>
+
+  <property>
+    <name>dfs.permissions.enabled</name>
+    <value>false</value>
+    <description>Clusters de laboratorio: evita fallos por propietario de archivos.</description>
+  </property>
+
+  <property>
+    <name>dfs.namenode.datanode.registration.ip-hostname-check</name>
+    <value>false</value>
+    <description>Necesario en Docker: el IP del DataNode no resuelve al nombre del servicio.</description>
+  </property>
+
+  <property>
+    <name>dfs.datanode.du.reserved</name>
+    <value>1073741824</value>
+    <description>Reserva 1 GB para que el DataNode no llene el volumen y deje de funcionar.</description>
+  </property>
+</configuration>

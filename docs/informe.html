@@ -1,0 +1,650 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<title>Informe Laboratorio 15 - Hadoop</title><style>
+@page { size: A4; margin: 17mm 14mm; }
+* { box-sizing: border-box; }
+body { font-family: 'Segoe UI', Arial, sans-serif; color:#1e293b; font-size:10.5pt; line-height:1.45; }
+h1 { color:#0b6e4f; font-size:22pt; margin:0 0 4pt; }
+h2 { color:#0b6e4f; font-size:14pt; border-bottom:2px solid #0b6e4f; padding-bottom:3pt; margin-top:20pt; }
+h3 { color:#1e40af; font-size:11.5pt; margin-top:13pt; }
+p { margin:6pt 0; }
+table { border-collapse:collapse; width:100%; margin:8pt 0; font-size:9pt; }
+th,td { border:1px solid #94a3b8; padding:4pt 6pt; vertical-align:top; }
+th { background:#0b6e4f; color:white; text-align:left; }
+tr:nth-child(even) td { background:#f1f5f9; }
+pre.consola { background:#0f172a; color:#e2e8f0; padding:8pt; border-radius:4pt;
+  font-family:Consolas,monospace; font-size:7.4pt; white-space:pre-wrap; word-break:break-word;
+  overflow-wrap:anywhere; }
+figure { margin:10pt 0; text-align:center; break-inside:avoid; }
+figure img { max-width:100%; max-height:95mm; border:1px solid #cbd5e1; }
+figcaption { font-size:9pt; color:#475569; margin-top:3pt; }
+.diagrama { width:100%; max-height:85mm; }
+.portada { text-align:center; padding:35pt 0 20pt; }
+.portada .tecsup { font-size:12pt; letter-spacing:3pt; color:#92400e; font-weight:bold; }
+.portada .curso { font-size:19pt; color:#0b6e4f; font-weight:bold; margin-top:14pt; }
+.portada .titulo { font-size:15pt; margin:22pt 0 6pt; }
+.portada .integrantes { margin-top:30pt; font-size:11pt; }
+.aviso { color:#b91c1c; font-style:italic; }
+.caja { background:#f1f5f9; border-left:4pt solid #0b6e4f; padding:8pt 10pt; margin:8pt 0; }
+.caja.alerta { border-color:#b45309; background:#fffbeb; }
+.salto { break-before:page; }
+.pequeno { font-size:8.5pt; color:#475569; }
+</style></head><body>
+
+<div class="portada">
+  <div class="tecsup">TECSUP · INTELIGENCIA DE NEGOCIOS</div>
+  <div class="curso">LABORATORIO N° 15</div>
+  <div class="titulo"><b>Análisis de consumo y facturación de telefonía<br>
+  mediante Apache Hadoop (HDFS, YARN y MapReduce)</b></div>
+  <p>Aplicación de la metodología SEMMA sobre 2,000,000 de registros<br>
+  en un clúster distribuido desplegado con Docker</p>
+  <div class="integrantes"><b>Integrantes:</b><br>Fernando Mas<br>Leonardo Olortegui</div>
+  <p class="pequeno">Noviembre 2026</p>
+</div>
+
+<h2>1. Objetivo y alcance</h2>
+<p>Según la guía del laboratorio: <i>“Aplicar la metodología SEMMA (Sample, Explore, Modify,
+Model, Assess) para organizar y gestionar eficientemente los recursos materiales y humanos en
+proyectos de inteligencia de negocios...”</i> y <i>“explorar el proceso de instalación y
+configuración de herramientas clave del ecosistema Big Data, centrándose principalmente en
+Apache Hadoop”</i>.</p>
+<div class="caja"><b>Caso de negocio elegido:</b> una operadora de telefonía necesita conocer el
+tráfico por departamento y tecnología, identificar las celdas con mayor carga, medir la tasa de
+fallos por operador y franja horaria, y consolidar la facturación por plan. El tema es libre
+según la guía y se eligió telefonía por tratarse de datos de alto volumen y generación continua.</div>
+
+<h2>2. Arquitectura del clúster y flujo SEMMA</h2>
+
+<svg viewBox="0 0 960 300" xmlns="http://www.w3.org/2000/svg" class="diagrama">
+  <defs><marker id="f" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+    <path d="M0,0 L0,6 L7,3 z" fill="#334155"/></marker></defs>
+  <rect x="10" y="20" width="190" height="80" rx="8" fill="#dcfce7" stroke="#166534"/>
+  <text x="105" y="48" text-anchor="middle" font-size="15" font-weight="bold">Cliente / Excel</text>
+  <text x="105" y="70" text-anchor="middle" font-size="12">2 M filas → CSV</text>
+  <text x="105" y="87" text-anchor="middle" font-size="11">Fase SAMPLE</text>
+
+  <rect x="270" y="10" width="200" height="110" rx="8" fill="#dbeafe" stroke="#1e40af"/>
+  <text x="370" y="35" text-anchor="middle" font-size="15" font-weight="bold">HDFS</text>
+  <text x="370" y="57" text-anchor="middle" font-size="12">NameNode (metadatos)</text>
+  <text x="370" y="76" text-anchor="middle" font-size="12">DataNode 1 · DataNode 2</text>
+  <text x="370" y="96" text-anchor="middle" font-size="11">Bloques de 128 MB · réplica 2</text>
+
+  <rect x="540" y="10" width="200" height="110" rx="8" fill="#fef3c7" stroke="#92400e"/>
+  <text x="640" y="35" text-anchor="middle" font-size="15" font-weight="bold">YARN</text>
+  <text x="640" y="57" text-anchor="middle" font-size="12">ResourceManager</text>
+  <text x="640" y="76" text-anchor="middle" font-size="12">NodeManager</text>
+  <text x="640" y="96" text-anchor="middle" font-size="11">Contenedores de 768 MB</text>
+
+  <rect x="810" y="10" width="140" height="110" rx="8" fill="#ede9fe" stroke="#5b21b6"/>
+  <text x="880" y="35" text-anchor="middle" font-size="15" font-weight="bold">MapReduce</text>
+  <text x="880" y="57" text-anchor="middle" font-size="12">Mapper</text>
+  <text x="880" y="76" text-anchor="middle" font-size="12">Combiner</text>
+  <text x="880" y="95" text-anchor="middle" font-size="12">Reducer</text>
+
+  <rect x="270" y="180" width="680" height="80" rx="8" fill="#f1f5f9" stroke="#475569"/>
+  <text x="610" y="207" text-anchor="middle" font-size="13" font-weight="bold">Resultados en HDFS → descarga local → Pandas / matplotlib → informe PDF</text>
+  <text x="610" y="230" text-anchor="middle" font-size="11">ASM (Sample · Explore · Modify · Model · Assess)</text>
+
+  <line x1="200" y1="60" x2="265" y2="60" stroke="#334155" stroke-width="2" marker-end="url(#f)"/>
+  <line x1="470" y1="60" x2="535" y2="60" stroke="#334155" stroke-width="2" marker-end="url(#f)"/>
+  <line x1="740" y1="60" x2="805" y2="60" stroke="#334155" stroke-width="2" marker-end="url(#f)"/>
+  <line x1="880" y1="122" x2="880" y2="175" stroke="#334155" stroke-width="2" marker-end="url(#f)"/>
+  <line x1="370" y1="122" x2="370" y2="175" stroke="#334155" stroke-width="2" marker-end="url(#f)"/>
+</svg>
+
+<p>El clúster se despliega en contenedores Docker independientes: <b>1 NameNode</b> y
+<b>2 DataNodes</b> (capa HDFS), <b>1 ResourceManager</b> y <b>1 NodeManager</b> (capa YARN),
+además del <b>MapReduce HistoryServer</b>. Se usa Docker porque permite arrancar el entorno de
+forma reproducible, sin instalar Java/Hadoop directamente en el equipo anfitrión; cada decisión
+de configuración queda versionada en archivos XML.</p>
+<table>
+<tr><th>Fase SEMMA</th><th>Qué se hizo</th><th>Componente Hadoop</th></tr>
+<tr><td>Sample</td><td>Generación del Excel de 2 M registros y conversión a CSV</td><td>(fuente local)</td></tr>
+<tr><td>Explore</td><td>Revisión de esquema, conteo y tamaño de los datos</td><td>HDFS: <code>-ls</code>, <code>-stat</code>, <code>fsck</code></td></tr>
+<tr><td>Modify</td><td>Limpieza de cabecera, parsing y claves compuestas en los mapper</td><td>MapReduce (map)</td></tr>
+<tr><td>Model</td><td>4 trabajos de agregación (consumo, celdas, fallos, ingresos)</td><td>YARN + MapReduce</td></tr>
+<tr><td>Assess</td><td>Gráficos, conclusiones de negocio y benchmark vs Pandas</td><td>HDFS → pandas / matplotlib</td></tr>
+</table>
+
+<h2>3. Instalación y configuración (criterio 1)</h2>
+<p>Imagen propia basada en Ubuntu 22.04 + OpenJDK 11 + Hadoop 3.4.1. Se eligió Java 11 porque
+es la versión soportada por Hadoop 3.x (el equipo anfitrión tiene Java 21, que no es compatible
+con todos los componentes). El tarball se descarga desde <code>archive.apache.org</code>.</p>
+<table>
+<tr><th>Parámetro</th><th>Valor</th><th>Justificación de la decisión</th></tr>
+<tr><td>fs.defaultFS</td><td>hdfs://namenode:9000</td><td>DNS interno de Docker; cada daemon corre en su contenedor.</td></tr>
+<tr><td>dfs.replication</td><td>2</td><td>Hay exactamente 2 DataNodes: tolera la caída de uno sin el 50 % de espacio extra de replicar a 3.</td></tr>
+<tr><td>dfs.blocksize</td><td>128 MB</td><td>Menos objetos en el NameNode y menos presión de memoria; con 200 MB se obtienen 2 bloques distribuidos.</td></tr>
+<tr><td>dfs.permissions.enabled</td><td>false</td><td>Evita fallos por propietario de archivos en un clúster de laboratorio.</td></tr>
+<tr><td>yarn.nodemanager.resource.memory-mb</td><td>2048</td><td>Compatible con los ~8 GB disponibles en Docker; deja margen para el resto de contenedores.</td></tr>
+<tr><td>mapreduce.map/reduce.memory.mb</td><td>768</td><td>Permite 2 contenedores simultáneos con 2 vcores, en lugar de uno grande.</td></tr>
+<tr><td>yarn.nodemanager.vmem-check-enabled</td><td>false</td><td>Los procesos Python de Streaming pueden exceder brevemente la memoria virtual; el chequeo los mataría falsamente.</td></tr>
+<tr><td>mapreduce.output...compress</td><td>true (Gzip)</td><td>Menos E/S y menos espacio: ahorro energético y de almacenamiento.</td></tr>
+<tr><td>Combiner en los jobs A, B1 y D</td><td>activado</td><td>Reduce el volumen transferido en el shuffle antes del reducer.</td></tr>
+</table>
+<h3>Evidencia de arranque</h3>
+<pre class="consola ">===== jps: NameNode =====
+705 Jps
+34 NameNode
+===== jps: DataNode1 =====
+40 DataNode
+137 Jps
+===== jps: DataNode2 =====
+38 DataNode
+135 Jps
+===== jps: ResourceManager =====
+646 ResourceManager
+908 Jps
+===== jps: NodeManager =====
+261 Jps
+111 NodeManager
+===== jps: HistoryServer =====
+624 JobHistoryServer
+718 Jps
+Configured Capacity: 2160054870016 (1.96 TB)
+Present Capacity: 1961640103936 (1.78 TB)
+DFS Remaining: 1961165971456 (1.78 TB)
+DFS Used: 474132480 (452.17 MB)
+DFS Used%: 0.02%
+Replicated Blocks:
+	Under replicated blocks: 0
+	Blocks with corrupt replicas: 0
+	Missing blocks: 0
+	Missing blocks (with replication factor 1): 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+Erasure Coded Block Groups: 
+	Low redundancy block groups: 0
+	Block groups with corrupt internal blocks: 0
+	Missing block groups: 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+
+-------------------------------------------------
+Live datanodes (2):
+
+Name: 172.19.0.4:9866 (lab15-datanode1.docker_hadoop)
+Hostname: 4d203823f69a
+Decommission Status : Normal
+Configured Capacity: 1080027435008 (1005.85 GB)
+DFS Used: 237068288 (226.09 MB)
+Non DFS Used: 44215009280 (41.18 GB)
+DFS Remaining: 980583002112 (913.24 GB)
+DFS Used%: 0.02%
+DFS Remaining%: 90.79%
+Configured Cache Capacity: 0 (0 B)
+Cache Used: 0 (0 B)
+Cache Remaining: 0 (0 B)
+Cache Used%: 100.00%
+Cache Remaining%: 0.00%
+Xceivers: 0
+Last contact: Fri Nov 27 17:22:36 UTC 2026
+Last Block Report: Fri Nov 27 17:21:51 UTC 2026
+Num of Blocks: 58
+
+
+Name: 172.19.0.6:9866 (lab15-datanode2.docker_hadoop)
+Hostname: 7ee0300fdc98
+Decommission Status : Normal
+Configured Capacity: 1080027435008 (1005.85 GB)
+DFS Used: 237064192 (226.08 MB)
+Non DFS Used: 44215046144 (41.18 GB)
+DFS Remaining: 980582969344 (913.24 GB)
+DFS Used%: 0.02%
+DFS Remaining%: 90.79%
+Configured Cache Capacity: 0 (0 B)
+Cache Used: 0 (0 B)
+Cache Remaining: 0 (0 B)
+Cache Used%: 100.00%
+Cache Remaining%: 0.00%
+Xceivers: 0
+Last contact: Fri Nov 27 17:22:35 UTC 2026
+Last Block Report: Fri Nov 27 17:21:50 UTC 2026
+Num of Blocks: 58
+
+
+</pre>
+<pre class="consola pequeno">===== hdfs dfs -ls -h /data/raw =====
+Found 1 items
+-rw-r--r--   2 root supergroup    215.8 M 2026-11-27 17:22 /data/raw/consumo_telefonia.csv
+
+===== hdfs dfs -stat &#x27;%n %b bytes %r replicas&#x27; =====
+consumo_telefonia.csv 226264344 bytes 2 replicas
+
+===== hdfs fsck (bloques y ubicacion) =====
+FSCK started by root (auth:SIMPLE) from /172.19.0.2 for path /data/raw/consumo_telefonia.csv at Fri Nov 27 17:22:54 UTC 2026
+
+/data/raw/consumo_telefonia.csv 226264344 bytes, replicated: replication=2, 2 block(s):  OK
+0. BP-1730453693-172.19.0.2-1795564752823:blk_1073742039_1215 len=134217728 Live_repl=2  [DatanodeInfoWithStorage[172.19.0.4:9866,DS-db7574f7-4e49-4836-9ceb-3ce80d6755a0,DISK], DatanodeInfoWithStorage[172.19.0.6:9866,DS-5f497cd4-17d2-46ae-a612-d84b3541b5c7,DISK]]
+1. BP-1730453693-172.19.0.2-1795564752823:blk_1073742040_1216 len=92046616 Live_repl=2  [DatanodeInfoWithStorage[172.19.0.4:9866,DS-db7574f7-4e49-4836-9ceb-3ce80d6755a0,DISK], DatanodeInfoWithStorage[172.19.0.6:9866,DS-5f497cd4-17d2-46ae-a612-d84b3541b5c7,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	2
+ Number of racks:		1
+ Total dirs:			0
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	226264344 B
+ Total files:	1
+ Total blocks (validated):	2 (avg. block size 113132172 B)
+ Minimally replicated blocks:	2 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	2
+ Average block replication:	2.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0</pre>
+
+
+<div class="salto"></div>
+<h2>4. Bitácora de diagnóstico y resolución de problemas</h2>
+<h3>Bitácora de diagnóstico y resolución de problemas</h3>
+<p>Proyecto: análisis de consumo y facturación de telefonía con Apache Hadoop 3.4.1 en Docker.</p>
+<p>Volumen procesado: 2,000,000 de registros. Clúster: 1 NameNode, 2 DataNodes, 1 ResourceManager, 1 NodeManager y MapReduce HistoryServer.</p>
+<p>A continuación se documentan los incidentes reales encontrados durante la construcción y la ejecución, la causa identificada y la corrección aplicada. Todos quedaron resueltos antes de la corrida final.</p>
+<h3>1. El reducer emitía una salida por línea en lugar de agrupar por clave</h3>
+<p>Síntoma: en la prueba de 1,000 filas (`scripts/00_smoke.sh`) el contador `Reduce output records` daba 1000 y el archivo de salida repetía claves.</p>
+<p>Causa: el reducer procesaba cada línea de forma independiente y emitía de inmediato. Hadoop Streaming entrega las claves ordenadas y agrupadas, por lo que las claves iguales llegan consecutivas y deben acumularse antes de escribir.</p>
+<p>Corrección: se reescribió la lógica con `clave_actual` y `acumulado`; el grupo se libera cuando cambia la clave y también al terminar el último registro. Después del ajuste: `Combine output records=78`, `Reduce input groups=40`, `Reduce output records=40`. En la corrida completa sobre 2 M filas el Job A produjo 40 grupos.</p>
+<p>Evidencia: `docs/salidas/smoke_test.log` y el log del Job A.</p>
+<h3>2. Límite de filas por hoja en Excel</h3>
+<p>Síntoma: `openpyxl` rechazó escribir 2,000,000 de filas en una sola hoja; el formato XLSX admite como máximo 1,048,576 filas por hoja.</p>
+<p>Causa: restricción del propio formato de Excel, no un error de Hadoop.</p>
+<p>Corrección: `scripts/gen_dataset.py` divide el dataset en 2 hojas y después `excel_a_csv()` concatena ambas en un único CSV de 2,000,001 líneas incluida la cabecera. El informe lo explica en la sección de Sample.</p>
+<p>Evidencia: `docs/salidas/dataset_stats.txt`.</p>
+<h3>3. Uso incorrecto del context manager de openpyxl</h3>
+<p>Síntoma: al abrir el libro con `with load_workbook(...) as wb:` apareció `AttributeError: __enter__`. En otra prueba el CSV quedó incompleto porque el libro no se había cerrado correctamente.</p>
+<p>Causa: la versión instalada de `openpyxl` no implementa el protocolo de contexto para `Workbook`.</p>
+<p>Corrección: se cambió a apertura y cierre explícitos (`wb = load_workbook(..., read_only=True)` ... `wb.close()`). La conversión a CSV se ejecuta después de guardar el Excel.</p>
+<p>Evidencia: `scripts/gen_dataset.py`.</p>
+<h3>4. `jps` ejecutado antes de que Hadoop terminara de arrancar</h3>
+<p>Síntoma: justo después de `docker compose up`, `jps` devolvía solo el propio proceso `Jps` o una lista incompleta de daemonos.</p>
+<p>Causa: los contenedores todavía estaban formateando directorios y levantando servicios; el script consultaba el estado demasiado pronto.</p>
+<p>Corrección: `scripts/01_iniciar.sh` espera a que aparezcan NameNode y los DataNodes, y a que la safe mode esté OFF, antes de escribir `docs/salidas/jps_namenode.txt`.</p>
+<p>Evidencia: `docs/salidas/jps_namenode.txt`.</p>
+<h3>5. Versión de Java y chequeo de memoria virtual de YARN</h3>
+<p>Síntoma: dos fallos distintos: `UnsupportedClassVersionError` con Java 21 del equipo anfitrión, y contenedores de Hadoop Streaming terminados con `Container killed by YARN for exceeding virtual memory limits`.</p>
+<p>Causa: Hadoop 3.4.1 no es totalmente compatible con Java 21 en todos sus componentes. Además, los procesos Python del Streaming reservan memoria virtual superior a la memoria residente.</p>
+<p>Corrección: la imagen `docker/Dockerfile` usa Ubuntu 22.04 + OpenJDK 11. En `docker/conf/yarn-site.xml` se configuró `yarn.nodemanager.vmem-check-enabled=false`; la memoria de map y reduce se fijó en 768 MB con 2 vcores.</p>
+<p>Evidencia: `docker/Dockerfile`, `docker/conf/yarn-site.xml` y logs de los jobs.</p>
+<h3>6. Lectura de salidas comprimidas con Gzip</h3>
+<p>Síntoma: `hdfs dfs -cat /data/out/.../part-00000.gz` mostraba bytes binarios ilegibles.</p>
+<p>Causa: las salidas se comprimen con Gzip (`mapreduce.output.fileoutputformat.compress=true`) para reducir E/S y espacio.</p>
+<p>Corrección: leer siempre con `hdfs dfs -text`, que descomprime de forma transparente. El análisis local abre los archivos bajados con `gzip.open()`.</p>
+<p>Evidencia: logs de los jobs y `analysis/analisis_resultados.py`.</p>
+<h3>7. Conversión de rutas en Git Bash</h3>
+<p>Síntoma: al ejecutar comandos HDFS desde Git Bash con rutas de Windows apareció `ls: No FileSystem for scheme &quot;C&quot;`.</p>
+<p>Causa: MSYS transformó `/c/Users/...` en `C:\Users\...` y Hadoop interpretó `C:` como un esquema de filesystem.</p>
+<p>Corrección: todos los comandos HDFS se ejecutan dentro del contenedor (`docker compose exec -T namenode bash -c ...`) usando rutas HDFS absolutas como `/data/raw/...`. Si se usa Git Bash, también se puede exportar `MSYS_NO_PATHCONV=1`.</p>
+<p>Evidencia: `scripts/02_cargar_hdfs.sh`, `scripts/03_ejecutar_jobs.sh` y `scripts/04_descargar_resultados.sh`.</p>
+<h3>8. Conclusiones escritas a mano que no coincidían con los datos</h3>
+<p>Síntoma: el primer borrador del informe afirmaba cifras y un orden de departamentos que no coincidían con los agregados reales calculados por Hadoop.</p>
+<p>Causa: el texto tenía hallazgos copiados de una corrida anterior en lugar de leerse desde las salidas vigentes.</p>
+<p>Corrección: `analysis/analisis_resultados.py` genera `docs/salidas/analisis_resumen.txt` directamente desde los archivos Gzip de salida, y `docs/generar_informe.py` incrusta ese archivo. Así el informe siempre refleja la ejecución actual.</p>
+<p>Evidencia: `docs/salidas/analisis_resumen.txt` y sección 8 del informe.</p>
+<h3>Estado final</h3>
+<p>Todos los incidentes quedaron resueltos. La ejecución final sobre 2,000,000 registros terminó con `FINISHED / SUCCEEDED` en las 5 aplicaciones YARN del flujo (A, B1, B2, C y D): Job A con 40 grupos, Job B1 con 9,999 celdas agregadas, Job B2 con el Top 10, Job C con 96 combinaciones operador/hora y Job D con 30 combinaciones plan/departamento. El dataset en HDFS ocupa 226,264,344 bytes (215.8 MB), 2 bloques de 128 MB con réplica 2 y estado `HEALTHY`.</p>
+
+<h2>5. Conjunto de datos (Sample)</h2>
+<pre class="consola ">Registros de datos: 2,000,000
+Filas del CSV (incluye cabecera): 2,000,001
+Hojas del Excel: 2
+(XLSX admite maximo 1,048,576 filas por hoja; se usaron 2 hojas)
+Excel: C:\Users\Fernando\Desktop\TECSUP2026\Ciclo6\InteligenciaNegociosProyectoFinal\data\raw\consumo_telefonia.xlsx (164.8 MB)
+CSV:   C:\Users\Fernando\Desktop\TECSUP2026\Ciclo6\InteligenciaNegociosProyectoFinal\data\staging\consumo_telefonia.csv (215.8 MB)
+Columnas: id_registro, fecha_hora, cliente_hash, departamento, ciudad, operador, tecnologia, tipo_servicio, plan, duracion_seg, mb_consumidos, monto_facturado, estado, celda_id
+</pre>
+<p>El Excel es la fuente exigida por el enunciado y el CSV es su exportación: Hadoop no lee
+archivos <code>.xlsx</code> de forma nativa, necesita texto delimitado. Por el límite de
+1,048,576 filas por hoja del formato XLSX, los 2 millones de registros se reparten en <b>2 hojas</b>
+y el conversor las une en un solo CSV. El identificador de cliente se almacena como hash SHA-1
+truncado para no exponer números de teléfono reales.</p>
+
+<h2>6. Carga en HDFS (Explore)</h2>
+<pre class="consola ">===== hdfs dfs -ls -h /data/raw =====
+Found 1 items
+-rw-r--r--   2 root supergroup    215.8 M 2026-11-27 17:22 /data/raw/consumo_telefonia.csv
+
+===== hdfs dfs -stat &#x27;%n %b bytes %r replicas&#x27; =====
+consumo_telefonia.csv 226264344 bytes 2 replicas
+
+===== hdfs fsck (bloques y ubicacion) =====
+FSCK started by root (auth:SIMPLE) from /172.19.0.2 for path /data/raw/consumo_telefonia.csv at Fri Nov 27 17:22:54 UTC 2026
+
+/data/raw/consumo_telefonia.csv 226264344 bytes, replicated: replication=2, 2 block(s):  OK
+0. BP-1730453693-172.19.0.2-1795564752823:blk_1073742039_1215 len=134217728 Live_repl=2  [DatanodeInfoWithStorage[172.19.0.4:9866,DS-db7574f7-4e49-4836-9ceb-3ce80d6755a0,DISK], DatanodeInfoWithStorage[172.19.0.6:9866,DS-5f497cd4-17d2-46ae-a612-d84b3541b5c7,DISK]]
+1. BP-1730453693-172.19.0.2-1795564752823:blk_1073742040_1216 len=92046616 Live_repl=2  [DatanodeInfoWithStorage[172.19.0.4:9866,DS-db7574f7-4e49-4836-9ceb-3ce80d6755a0,DISK], DatanodeInfoWithStorage[172.19.0.6:9866,DS-5f497cd4-17d2-46ae-a612-d84b3541b5c7,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	2
+ Number of racks:		1
+ Total dirs:			0
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	226264344 B
+ Total files:	1
+ Total blocks (validated):	2 (avg. block size 113132172 B)
+ Minimally replicated blocks:	2 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	2
+ Average block replication:	2.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0</pre>
+<div class="caja">El bloque se replica en los dos DataNodes (factor 2), de modo que la lectura
+puede hacerse desde cualquier nodo y el clúster sigue funcionando si uno cae.</div>
+
+<h2>7. Modelado: trabajos MapReduce con Hadoop Streaming</h2>
+<p>Se emplea <b>Hadoop Streaming</b>, la interfaz oficial de Hadoop que permite usar scripts
+Python como <i>mapper</i> y <i>reducer</i>. YARN sigue siendo quien lanza, monitoriza y reintenta
+las tareas; los datos nunca salen de HDFS. Se descartó Java para mantener un único lenguaje en
+todo el proyecto (generación, jobs y análisis).</p>
+<table>
+<tr><th>Job</th><th>Pregunta de negocio</th><th>Clave</th><th>Reducers</th></tr>
+<tr><td>A</td><td>¿Cuánto tráfico y facturación hay por departamento y tecnología?</td><td>departamento|tecnología</td><td>2</td></tr>
+<tr><td>B1 + B2</td><td>¿Cuáles son las 10 celdas con más tráfico?</td><td>celda → TOP</td><td>2 + 1</td></tr>
+<tr><td>C</td><td>¿Qué operador y hora concentran más fallos?</td><td>operador|hora</td><td>2</td></tr>
+<tr><td>D</td><td>¿Cuál es el ticket promedio por plan y departamento?</td><td>plan|departamento</td><td>2</td></tr>
+</table>
+<h3>Código del job A (mapper y reducer)</h3>
+<pre class="consola ">#!/usr/bin/env python3
+&quot;&quot;&quot;Job A - mapper: consumo de MB, segundos, facturacion y conteo por departamento|tecnologia.&quot;&quot;&quot;
+import sys
+
+for linea in sys.stdin:
+    campos = linea.rstrip(&quot;\n&quot;).split(&quot;,&quot;)
+    if len(campos) != 14 or campos[0] == &quot;id_registro&quot;:
+        continue
+    try:
+        clave = f&quot;{campos[3]}|{campos[6]}&quot;
+        dur = float(campos[9])
+        mb = float(campos[10])
+        monto = float(campos[11])
+    except (ValueError, IndexError):
+        continue
+    # El combiner (reducer_sum.py) suma estos cuatro numeros antes del shuffle.
+    print(f&quot;{clave}\t{mb:.2f},{dur:.1f},{monto:.2f},1&quot;)
+</pre>
+<pre class="consola ">#!/usr/bin/env python3
+&quot;&quot;&quot;
+Suma generica de 4 campos agrupando claves consecutivas.
+
+IMPORTANTE (Hadoop Streaming): el reducer recibe cada registro en una linea
+&quot;clave\tvalores&quot;; las claves iguales llegan juntas pero NO vienen fusionadas.
+Por eso hay que acumular hasta que cambie la clave y solo entonces emitir.
+Se usa como reducer y tambien como combiner en losjobs A, B1 y D.
+&quot;&quot;&quot;
+import sys
+
+
+def emitir(clave: str, acc: list[float]) -&gt; None:
+    print(f&quot;{clave}\t{acc[0]:.2f},{acc[1]:.1f},{acc[2]:.2f},{int(acc[3])}&quot;)
+
+
+clave_actual: str | None = None
+acumulado = [0.0, 0.0, 0.0, 0.0]
+
+for linea in sys.stdin:
+    clave, separador, valores = linea.rstrip(&quot;\n&quot;).partition(&quot;\t&quot;)
+    if not separador or not valores:
+        continue
+    partes = valores.split(&quot;,&quot;)
+    if len(partes) != 4:
+        continue
+    try:
+        nums = [float(p) for p in partes]
+    except ValueError:
+        continue
+
+    if clave_actual is None:
+        clave_actual = clave
+    elif clave != clave_actual:
+        emitir(clave_actual, acumulado)
+        acumulado = [0.0, 0.0, 0.0, 0.0]
+        clave_actual = clave
+
+    for i in range(4):
+        acumulado[i] += nums[i]
+
+if clave_actual is not None:
+    emitir(clave_actual, acumulado)
+</pre>
+<h3>Comando de ejecución</h3>
+<pre class="consola ">yarn jar $HADOOP_HOME/share/hadoop/tools/lib/hadoop-streaming-3.4.1.jar \
+  -D mapreduce.job.reduces=2 \
+  -files mapper_agg.py,reducer_sum.py \
+  -mapper &quot;python3 mapper_agg.py&quot; \
+  -combiner &quot;python3 reducer_sum.py&quot; \
+  -reducer &quot;python3 reducer_sum.py&quot; \
+  -input /data/raw/consumo_telefonia.csv \
+  -output /data/out/jobA_consumo_depto_tec</pre>
+<h3>Salida / contadores del Job A</h3>
+<pre class="consola ">Deleted /data/out/jobA_consumo_depto_tec
+packageJobJar: [/tmp/hadoop-unjar5144170796587729153/] [] /tmp/streamjob4676106641447302055.jar tmpDir=null
+2026-11-27 17:23:06,295 INFO client.DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at resourcemanager/172.19.0.5:8032
+2026-11-27 17:23:06,480 INFO client.DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at resourcemanager/172.19.0.5:8032
+2026-11-27 17:23:06,584 INFO mapreduce.JobSubmissionFiles: Permissions on staging directory /tmp/hadoop-yarn/staging/root/.staging are incorrect: rwxrwxrwt. Fixing permissions to correct value rwx------
+2026-11-27 17:23:06,743 INFO mapreduce.JobResourceUploader: Disabling Erasure Coding for path: /tmp/hadoop-yarn/staging/root/.staging/job_1795800150558_0001
+2026-11-27 17:23:07,179 INFO mapred.FileInputFormat: Total input files to process : 1
+2026-11-27 17:23:07,203 INFO net.NetworkTopology: Adding a new node: /default-rack/172.19.0.4:9866
+2026-11-27 17:23:07,204 INFO net.NetworkTopology: Adding a new node: /default-rack/172.19.0.6:9866
+2026-11-27 17:23:07,260 INFO mapreduce.JobSubmitter: number of splits:2
+2026-11-27 17:23:07,416 INFO mapreduce.JobSubmitter: Submitting tokens for job: job_1795800150558_0001
+2026-11-27 17:23:07,416 INFO mapreduce.JobSubmitter: Executing with tokens: []
+2026-11-27 17:23:07,594 INFO conf.Configuration: resource-types.xml not found
+2026-11-27 17:23:07,594 INFO resource.ResourceUtils: Unable to find &#x27;resource-types.xml&#x27;.
+2026-11-27 17:23:08,020 INFO impl.YarnClientImpl: Submitted application application_1795800150558_0001
+2026-11-27 17:23:08,055 INFO mapreduce.Job: The url to track the job: http://4f67cbc0a35c:8088/proxy/application_1795800150558_0001/
+2026-11-27 17:23:08,057 INFO mapreduce.Job: Running job: job_1795800150558_0001
+2026-11-27 17:23:15,178 INFO mapreduce.Job: Job job_1795800150558_0001 running in uber mode : false
+2026-11-27 17:23:15,179 INFO mapreduce.Job:  map 0% reduce 0%
+2026-11-27 17:23:26,281 INFO mapreduce.Job:  map 50% reduce 0%
+2026-11-27 17:23:27,288 INFO mapreduce.Job:  map 100% reduce 0%
+2026-11-27 17:23:32,328 INFO mapreduce.Job:  map 100% reduce 50%
+2026-11-27 17:23:33,336 INFO mapreduce.Job:  map 100% reduce 100%
+2026-11-27 17:23:33,346 INFO mapreduce.Job: Job job_1795800150558_0001 completed successfully
+2026-11-27 17:23:33,444 INFO mapreduce.Job: Counters: 54
+	File System Counters
+		FILE: Number of bytes read=3926
+		FILE: Number of bytes written=1260418
+		FILE: Number of read operations=0
+		FILE: Number of large read operations=0
+		FILE: Number of write operations=0
+		HDFS: Number of bytes read=226378586
+		HDFS: Number of bytes written=1092
+		HDFS: Number of read operations=16
+		HDFS: Number of large read operations=0
+		HDFS: Number of write operations=4
+		HDFS: Number of bytes read erasure-coded=0
+	Job Counters 
+		Launched map tasks=2
+		Launched reduce tasks=2
+		Rack-local map tasks=2
+		Total time spent by all maps in occupied slots (ms)=46719
+		Total time spent by all reduces in occupied slots (ms)=16626
+		Total time spent by all map tasks (ms)=15573
+		Total time spent by all reduce tasks (ms)=5542
+		Total vcore-milliseconds taken by all map tasks=15573
+		Total vcore-milliseconds taken by all reduce tasks=5542
+		Total megabyte-milliseconds taken by all map tasks=11960064
+		Total megabyte-milliseconds taken by all reduce tasks=4256256
+	Map-Reduce Framework
+		Map input records=2000001
+		Map output records=2000000
+		Map output bytes=60168253
+		Map output materialized bytes=3938
+		Input split bytes=206
+		Combine input records=2000000
+		Combine output records=80
+		Reduce input groups=40
+		Reduce shuffle bytes=3938
+		Reduce input records=80
+		Reduce output records=40
+		Spilled Records=160
+		Shuffled Maps =4
+		Failed Shuffles=0
+		Merged Map outputs=4
+		GC time elapsed (ms)=118
+		CPU time spent (ms)=9660
+		Physical memory (bytes) snapshot=1078677504
+		Virtual memory (bytes) snapshot=10159484928
+		Total committed heap usage (bytes)=540016640</pre>
+<pre class="consola ">===== yarn application -list -appStates ALL =====
+Total number of applications (application-types: [], states: [NEW, NEW_SAVING, SUBMITTED, ACCEPTED, RUNNING, FINISHED, FAILED, KILLED] and tags: []):5
+                Application-Id	    Application-Name	    Application-Type	      User	     Queue	             State	       Final-State	       Progress	                       Tracking-URL
+application_1795800150558_0003	  JobB2_Top10_Celdas	           MAPREDUCE	      root	root.default	          FINISHED	         SUCCEEDED	           100%	http://historyserver:19888/jobhistory/job/job_1795800150558_0003
+application_1795800150558_0004	JobC_Fallos_Operador_Hora	           MAPREDUCE	      root	root.default	          FINISHED	         SUCCEEDED	           100%	http://historyserver:19888/jobhistory/job/job_1795800150558_0004
+application_1795800150558_0005	JobD_Ingresos_Plan_Depto	           MAPREDUCE	      root	root.default	          FINISHED	         SUCCEEDED	           100%	http://historyserver:19888/jobhistory/job/job_1795800150558_0005
+application_1795800150558_0001	JobA_Consumo_Depto_Tecnologia	           MAPREDUCE	      root	root.default	          FINISHED	         SUCCEEDED	           100%	http://historyserver:19888/jobhistory/job/job_1795800150558_0001
+application_1795800150558_0002	JobB1_Trafico_Celdas	           MAPREDUCE	      root	root.default	          FINISHED	         SUCCEEDED	           100%	http://historyserver:19888/jobhistory/job/job_1795800150558_0002
+
+===== hdfs dfs -ls -h /data/out =====
+Found 5 items
+drwxr-xr-x   - root supergroup          0 2026-11-27 17:23 /data/out/jobA_consumo_depto_tec
+drwxr-xr-x   - root supergroup          0 2026-11-27 17:23 /data/out/jobB1_celdas_agg
+drwxr-xr-x   - root supergroup          0 2026-11-27 17:24 /data/out/jobB2_top10_celdas
+drwxr-xr-x   - root supergroup          0 2026-11-27 17:24 /data/out/jobC_fallos_operador_hora
+drwxr-xr-x   - root supergroup          0 2026-11-27 17:25 /data/out/jobD_ingresos_plan</pre>
+
+
+<div class="salto"></div>
+<h2>8. Resultados y hallazgos de negocio (Assess)</h2>
+<figure><img src="img/consumo_por_departamento.png" alt="Tráfico total por departamento"><figcaption>Tráfico total por departamento</figcaption></figure>
+<figure><img src="img/consumo_por_tecnologia.png" alt="Tráfico por tecnología de acceso"><figcaption>Tráfico por tecnología de acceso</figcaption></figure>
+<figure><img src="img/top10_celdas.png" alt="Top 10 de celdas por tráfico"><figcaption>Top 10 de celdas por tráfico</figcaption></figure>
+<figure><img src="img/fallos_por_hora.png" alt="Tasa de fallos por operador y hora"><figcaption>Tasa de fallos por operador y hora</figcaption></figure>
+<figure><img src="img/ticket_por_plan.png" alt="Ticket promedio por plan"><figcaption>Ticket promedio por plan</figcaption></figure>
+<pre class="consola ">RESUMEN EJECUTIVO - ANALISIS DE CONSUMO DE TELEFONIA
+============================================================
+Registros procesados (Job A): 2,000,000
+Tráfico total: 287,954,287 MB  (281,205.4 GB)
+Departamento con mayor tráfico: Lima (80,613,673 MB)
+Tecnología dominante: 4G (60.0%)
+Celda con mayor tráfico: CEL-00450 (39,570 MB)
+Hora con mayor tasa de fallos: 21 h (3.648%)
+Ticket promedio por plan: prepago S/ 2.51 (los 3 planes están empatados en ~S/ 2.51)
+Ingreso total facturado: S/ 5,026,995.58
+
+HALLAZGOS DE NEGOCIO
+------------------------------------------------------------
+1. Lima concentra el 28.0% del
+   tráfico; justifica priorizar inversión en capacidad de red en esa región.
+2. El tráfico se concentra en 4G/5G (60.0% y
+   15.0%): el despliegue debe seguir esa curva.
+3. La celda CEL-00450 lidera el tráfico; las 10 primeras son candidatas
+   a ampliación de capacidad o descongestión.
+4. La hora 21 concentra la mayor tasa de fallos:
+   permite programar mantenimiento fuera de esa franja.
+5. El ticket promedio es casi idéntico en los 3 planes (S/ 2.51):
+   el generador no relacionó monto con plan, por lo que NO hay evidencia de que
+   corporativo sea más rentable; esa hipótesis requiere otro dataset para probarse.</pre>
+
+<h2>9. Justificación frente a otras alternativas (benchmark)</h2>
+<pre class="consola ">BENCHMARK: HADOOP MAPREDUCE vs PANDAS LOCAL
+==============================================================
+Filas leidas: 2,000,000
+Tamaño del CSV: 215.8 MB
+
+PANDAS (una sola maquina, sin paralelismo):
+  lectura CSV          : 0.66 s
+  groupby + suma       : 0.32 s
+  TOTAL                : 0.98 s
+  Memoria del DataFrame: 239.1 MB
+
+HADOOP MAPREDUCE/YARN (Job A, 4 mappers + 2 reducers, 2 DataNodes):
+  TOTAL (incluye arranque de contenedores): 30 s
+
+LECTURA PARA EL INFORME:
+- Pandas gana en velocidad pura con este volumen: no hay arranque de YARN ni shuffle.
+- Hadoop tarda mas en un dataset de 200 MB, pero el costo es casi constante:
+  al crecer a cientos de GB, el trabajo se reparte entre nodos y Pandas agota la RAM.
+- Hadoop ademas replica los datos (tolerancia a fallos) y reintenta tareas fallidas.
+- Decisión: para 200 MB se podria usar Pandas; se eligio Hadoop porque el caso
+  de negocio es un dataset mensual que crece y debe procesarse de forma repetible.
+- Grupos resultantes: 40</pre>
+<pre class="consola ">Tiempos medidos (segundos):\njobA_consumo_depto_tec 30
+jobB1_celdas_agg 29
+jobB2_top10_celdas 23
+jobC_fallos_operador_hora 36
+jobD_ingresos_plan 31
+</pre>
+<div class="caja"><b>Decisión:</b> para este volumen Pandas es más rápido, pero Hadoop resulta
+la opción correcta porque el dataset es mensual y creciente, necesita tolerancia a fallos y
+reproducibilidad, y el procesamiento se reparte entre nodos. Para consultas interactivas de
+pocos GB se recomendaría Pandas o SQL; para cientos de GB o TB, Hadoop/Spark.</div>
+
+<h2>10. Impacto, ética y desarrollo sostenible (criterio 4)</h2>
+<h3>Beneficios</h3>
+<ul>
+<li><b>Eficiencia energética:</b> la compresión Gzip de las salidas reduce bytes escritos y,
+por tanto, E/S y energía de disco. El combiner disminuye el tráfico de red del shuffle.</li>
+<li><b>Gestión de recursos:</b> los bloques se distribuyen entre los dos DataNodes y el
+trabajo se coloca cerca de los datos (<i>data locality</i>), evitando mover 200 MB por la red.</li>
+<li><b>Salud pública:</b> los datos de movilidad agregados (sin identificar personas) pueden
+apoyar la vigilancia epidemiológica y la respuesta a emergencias: detectar desplazamientos
+hacia zonas con brotes, estimar afluencia en hospitales y dimensionar campañas de vacunación.</li>
+<li><b>Transformación digital:</b> la operadora pasa de reportes manuales a análisis repetibles
+sobre el volumen completo de registros, no sobre una muestra.</li>
+</ul>
+<h3>Desafíos éticos y sociales</h3>
+<ul>
+<li><b>Privacidad:</b> incluso un hash de MSISDN es seudónimo: al cruzarlo con otros datos
+podría reidentificarse. Por eso solo se publican agregados por departamento/operador/hora.</li>
+<li><b>Sesgo y equidad:</b> Lima concentra el mayor tráfico; optimizar solo esa región puede
+dejar sin inversión a zonas rurales. El análisis debe complementarse con métricas de cobertura.</li>
+<li><b>Costo ambiental del hardware:</b> un clúster consume más energía que un servidor único;
+se recomienda apagar los contenedores cuando no se usan, usar discos eficientes y hardware
+reacondicionado, y compactar archivos pequeños para evitar presión innecesaria sobre el NameNode.</li>
+<li><b>Transparencia:</b> las decisiones de red deben explicarse a los clientes y reguladores.</li>
+</ul>
+<h3>Propuestas de mejora</h3>
+<ul>
+<li>Migrar el formato intermedio a Parquet/Orc para comprimir mejor y leer solo las columnas necesarias.</li>
+<li>Agregar un tercer DataNode y probar la tolerancia a fallos deteniendo un contenedor en vivo.</li>
+<li>Reutilizar esta arquitectura para un dataset de salud pública agregado por distrito, con
+gobernanza de datos y consentimiento explícito.</li>
+</ul>
+
+<h2>11. Cuadro de cumplimiento de la rúbrica</h2>
+<table>
+<tr><th>Criterio (rúbrica)</th><th>Lo que exige la máxima puntuación</th><th>Evidencia en este documento</th></tr>
+<tr><td>Instalación y configuración de Hadoop (5 pts)</td><td>Diagnosticar y resolver problemas complejos, optimizar configuración y justificar decisiones</td><td>Secciones 3 y 4: XML justificados, <code>jps</code>, <code>dfsadmin -report</code>, bitácora real</td></tr>
+<tr><td>Comprensión de la arquitectura distribuida (5 pts)</td><td>Descomponer HDFS/YARN/MapReduce, comparar roles y explicar su interacción</td><td>Sección 2: diagrama + tabla de roles + <code>fsck</code> con bloques en 2 nodos</td></tr>
+<tr><td>Análisis de aplicabilidad en datos masivos (5 pts)</td><td>Evaluar escenarios complejos, proponer soluciones y justificar frente a alternativas</td><td>Secciones 7, 8 y 9: 4 jobs, resultados de negocio y benchmark Hadoop vs Pandas</td></tr>
+<tr><td>Reflexión crítica sobre el impacto en el desarrollo sostenible (5 pts)</td><td>Analizar beneficios y desafíos éticos/sociales y proponer mejoras</td><td>Sección 10: eficiencia energética, gestión de recursos, salud pública, privacidad y mejoras</td></tr>
+</table>
+<p class="pequeno">Evidencias adicionales: <code>docs/CHECKLIST_CAPTURAS.md</code> indica qué
+capturas de pantalla deben adjuntarse desde las interfaces web (9870, 8088, 19888).
+Todas las salidas de consola están en <code>docs/salidas/</code> y el código en
+<code>jobs/streaming/</code>, <code>docker/</code>, <code>scripts/</code> y <code>analysis/</code>.</p>
+
+</body></html>

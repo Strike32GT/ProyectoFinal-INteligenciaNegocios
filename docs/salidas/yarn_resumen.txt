@@ -1,0 +1,16 @@
+===== yarn application -list -appStates ALL =====
+Total number of applications (application-types: [], states: [NEW, NEW_SAVING, SUBMITTED, ACCEPTED, RUNNING, FINISHED, FAILED, KILLED] and tags: []):5
+                Application-Id	    Application-Name	    Application-Type	      User	     Queue	             State	       Final-State	       Progress	                       Tracking-URL
+application_1795800150558_0003	  JobB2_Top10_Celdas	           MAPREDUCE	      root	root.default	          FINISHED	         SUCCEEDED	           100%	http://historyserver:19888/jobhistory/job/job_1795800150558_0003
+application_1795800150558_0004	JobC_Fallos_Operador_Hora	           MAPREDUCE	      root	root.default	          FINISHED	         SUCCEEDED	           100%	http://historyserver:19888/jobhistory/job/job_1795800150558_0004
+application_1795800150558_0005	JobD_Ingresos_Plan_Depto	           MAPREDUCE	      root	root.default	          FINISHED	         SUCCEEDED	           100%	http://historyserver:19888/jobhistory/job/job_1795800150558_0005
+application_1795800150558_0001	JobA_Consumo_Depto_Tecnologia	           MAPREDUCE	      root	root.default	          FINISHED	         SUCCEEDED	           100%	http://historyserver:19888/jobhistory/job/job_1795800150558_0001
+application_1795800150558_0002	JobB1_Trafico_Celdas	           MAPREDUCE	      root	root.default	          FINISHED	         SUCCEEDED	           100%	http://historyserver:19888/jobhistory/job/job_1795800150558_0002
+
+===== hdfs dfs -ls -h /data/out =====
+Found 5 items
+drwxr-xr-x   - root supergroup          0 2026-11-27 17:23 /data/out/jobA_consumo_depto_tec
+drwxr-xr-x   - root supergroup          0 2026-11-27 17:23 /data/out/jobB1_celdas_agg
+drwxr-xr-x   - root supergroup          0 2026-11-27 17:24 /data/out/jobB2_top10_celdas
+drwxr-xr-x   - root supergroup          0 2026-11-27 17:24 /data/out/jobC_fallos_operador_hora
+drwxr-xr-x   - root supergroup          0 2026-11-27 17:25 /data/out/jobD_ingresos_plan

@@ -1,0 +1,24 @@
+RESUMEN EJECUTIVO - ANALISIS DE CONSUMO DE TELEFONIA
+============================================================
+Registros procesados (Job A): 2,000,000
+Tráfico total: 287,954,287 MB  (281,205.4 GB)
+Departamento con mayor tráfico: Lima (80,613,673 MB)
+Tecnología dominante: 4G (60.0%)
+Celda con mayor tráfico: CEL-00450 (39,570 MB)
+Hora con mayor tasa de fallos: 21 h (3.648%)
+Ticket promedio por plan: prepago S/ 2.51 (los 3 planes están empatados en ~S/ 2.51)
+Ingreso total facturado: S/ 5,026,995.58
+
+HALLAZGOS DE NEGOCIO
+------------------------------------------------------------
+1. Lima concentra el 28.0% del
+   tráfico; justifica priorizar inversión en capacidad de red en esa región.
+2. El tráfico se concentra en 4G/5G (60.0% y
+   15.0%): el despliegue debe seguir esa curva.
+3. La celda CEL-00450 lidera el tráfico; las 10 primeras son candidatas
+   a ampliación de capacidad o descongestión.
+4. La hora 21 concentra la mayor tasa de fallos:
+   permite programar mantenimiento fuera de esa franja.
+5. El ticket promedio es casi idéntico en los 3 planes (S/ 2.51):
+   el generador no relacionó monto con plan, por lo que NO hay evidencia de que
+   corporativo sea más rentable; esa hipótesis requiere otro dataset para probarse.

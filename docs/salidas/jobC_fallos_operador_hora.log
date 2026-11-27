@@ -1,0 +1,86 @@
+Deleted /data/out/jobC_fallos_operador_hora
+packageJobJar: [/tmp/hadoop-unjar3061273302757239540/] [] /tmp/streamjob5770223869928431794.jar tmpDir=null
+2026-11-27 17:24:29,664 INFO client.DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at resourcemanager/172.19.0.5:8032
+2026-11-27 17:24:29,827 INFO client.DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at resourcemanager/172.19.0.5:8032
+2026-11-27 17:24:30,124 INFO mapreduce.JobResourceUploader: Disabling Erasure Coding for path: /tmp/hadoop-yarn/staging/root/.staging/job_1795800150558_0004
+2026-11-27 17:24:30,801 INFO mapred.FileInputFormat: Total input files to process : 1
+2026-11-27 17:24:30,820 INFO net.NetworkTopology: Adding a new node: /default-rack/172.19.0.4:9866
+2026-11-27 17:24:30,820 INFO net.NetworkTopology: Adding a new node: /default-rack/172.19.0.6:9866
+2026-11-27 17:24:30,895 INFO mapreduce.JobSubmitter: number of splits:2
+2026-11-27 17:24:31,100 INFO mapreduce.JobSubmitter: Submitting tokens for job: job_1795800150558_0004
+2026-11-27 17:24:31,100 INFO mapreduce.JobSubmitter: Executing with tokens: []
+2026-11-27 17:24:31,315 INFO conf.Configuration: resource-types.xml not found
+2026-11-27 17:24:31,315 INFO resource.ResourceUtils: Unable to find 'resource-types.xml'.
+2026-11-27 17:24:31,380 INFO impl.YarnClientImpl: Submitted application application_1795800150558_0004
+2026-11-27 17:24:31,413 INFO mapreduce.Job: The url to track the job: http://4f67cbc0a35c:8088/proxy/application_1795800150558_0004/
+2026-11-27 17:24:31,415 INFO mapreduce.Job: Running job: job_1795800150558_0004
+2026-11-27 17:24:37,689 INFO mapreduce.Job: Job job_1795800150558_0004 running in uber mode : false
+2026-11-27 17:24:37,691 INFO mapreduce.Job:  map 0% reduce 0%
+2026-11-27 17:24:50,944 INFO mapreduce.Job:  map 50% reduce 0%
+2026-11-27 17:24:51,956 INFO mapreduce.Job:  map 100% reduce 0%
+2026-11-27 17:25:00,041 INFO mapreduce.Job:  map 100% reduce 50%
+2026-11-27 17:25:01,053 INFO mapreduce.Job:  map 100% reduce 100%
+2026-11-27 17:25:01,072 INFO mapreduce.Job: Job job_1795800150558_0004 completed successfully
+2026-11-27 17:25:01,195 INFO mapreduce.Job: Counters: 55
+	File System Counters
+		FILE: Number of bytes read=40041347
+		FILE: Number of bytes written=81333880
+		FILE: Number of read operations=0
+		FILE: Number of large read operations=0
+		FILE: Number of write operations=0
+		HDFS: Number of bytes read=226378586
+		HDFS: Number of bytes written=1047
+		HDFS: Number of read operations=16
+		HDFS: Number of large read operations=0
+		HDFS: Number of write operations=4
+		HDFS: Number of bytes read erasure-coded=0
+	Job Counters 
+		Killed map tasks=1
+		Launched map tasks=2
+		Launched reduce tasks=2
+		Rack-local map tasks=2
+		Total time spent by all maps in occupied slots (ms)=58326
+		Total time spent by all reduces in occupied slots (ms)=33882
+		Total time spent by all map tasks (ms)=19442
+		Total time spent by all reduce tasks (ms)=11294
+		Total vcore-milliseconds taken by all map tasks=19442
+		Total vcore-milliseconds taken by all reduce tasks=11294
+		Total megabyte-milliseconds taken by all map tasks=14931456
+		Total megabyte-milliseconds taken by all reduce tasks=8673792
+	Map-Reduce Framework
+		Map input records=2000001
+		Map output records=2000000
+		Map output bytes=36041335
+		Map output materialized bytes=40041359
+		Input split bytes=206
+		Combine input records=0
+		Combine output records=0
+		Reduce input groups=96
+		Reduce shuffle bytes=40041359
+		Reduce input records=2000000
+		Reduce output records=96
+		Spilled Records=4000000
+		Shuffled Maps =4
+		Failed Shuffles=0
+		Merged Map outputs=4
+		GC time elapsed (ms)=236
+		CPU time spent (ms)=20950
+		Physical memory (bytes) snapshot=1100263424
+		Virtual memory (bytes) snapshot=10184146944
+		Total committed heap usage (bytes)=529530880
+		Peak Map Physical memory (bytes)=328142848
+		Peak Map Virtual memory (bytes)=2546147328
+		Peak Reduce Physical memory (bytes)=227405824
+		Peak Reduce Virtual memory (bytes)=2548461568
+	Shuffle Errors
+		BAD_ID=0
+		CONNECTION=0
+		IO_ERROR=0
+		WRONG_LENGTH=0
+		WRONG_MAP=0
+		WRONG_REDUCE=0
+	File Input Format Counters 
+		Bytes Read=226378380
+	File Output Format Counters 
+		Bytes Written=1047
+2026-11-27 17:25:01,195 INFO streaming.StreamJob: Output directory: /data/out/jobC_fallos_operador_hora
