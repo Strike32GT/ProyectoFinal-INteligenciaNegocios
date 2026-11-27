@@ -2,7 +2,7 @@
 
 **Proyecto:** Análisis de consumo y facturación de telefonía con **Apache Hadoop** (HDFS + YARN + MapReduce).
 
-**Integrantes:** Fernando Mas · Leonardo Olortegui
+**Integrantes:** Fernando Mas · Leonardo Olortegui · Aldy Montoya · Jhon Boza 
 
 ---
 
